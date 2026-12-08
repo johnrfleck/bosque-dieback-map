@@ -20,6 +20,7 @@
       <div id="legend"></div>
       <p class="note"><span class="swatch outline"></span> Outlined: outside this block's normal range (more than 2 normal year-to-year swings below average).</p>
       <p class="note"><span class="swatch sparse"></span> Sparse vegetation: too little canopy for a percentage to be meaningful.</p>
+      <p class="note"><span class="swatch"></span> White: not enough clear satellite views to compare.</p>
       <div class="controls">
         <label>Background
           <select id="basemap">
@@ -43,7 +44,7 @@
       <h2 id="detail-title"></h2>
       <p id="detail-summary"></p>
       <div id="chart"></div>
-      <p class="note">Dots: July–August average greenness each year. Shaded band: the 2017–2025 range (light) and typical range, ±1 standard deviation (dark). Red: 2026.</p>
+      <p class="note">Dots: each summer's July–August greenness. Shaded band: the 2017–2025 range (light) and typical range, ±1 standard deviation (dark). Red: 2026. Hollow dots: fewer than 3 cloud-free views that summer.</p>
     </section>
 
     <section>
@@ -54,6 +55,7 @@
     <section>
       <h2>Data and methods</h2>
       <p><a href="data/blocks.geojson" download>Blocks with 2026 summary (GeoJSON)</a> · <a href="data/yearly.csv" download>Yearly values (CSV)</a></p>
+      <p class="note">Each block's value is the median NDVI of its cloud-free (at least 80% clear) Sentinel-2 views from July 1 to August 31. "Normal" is the block's 2017–2025 average of those yearly values. River miles are Reclamation's 2022 datum.</p>
       <p class="note">Pueblo lands are not included in this public version.</p>
     </section>
   </aside>

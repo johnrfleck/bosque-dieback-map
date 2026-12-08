@@ -9,6 +9,7 @@ const BINS = [
   { max: Infinity, color: '#5ab4ac', label: 'Above 110%' },
 ];
 const SPARSE_COLOR = '#bdbdbd';
+const NODATA_COLOR = '#ffffff';
 
 const BASEMAPS = {
   imagery: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
@@ -26,17 +27,19 @@ document.getElementById('placeholder-banner').hidden = !meta.placeholder;
 // Derive display fields once, in the browser, from the published numbers.
 for (const f of blocks.features) {
   const p = f.properties;
-  p.sparse = p.baseline_mean < meta.sparse_threshold;
-  p.flag = !p.sparse && p.z_2026 <= meta.z_flag;
-  p.color = p.sparse ? SPARSE_COLOR : BINS.find(b => p.pct_of_normal < b.max).color;
-  p.label = `RM ${p.rm_start}–${p.rm_end}, ${p.bank} bank`;
+  p.nodata = p.nodata === true || p.pct_of_normal == null;
+  p.sparse = !p.nodata && p.baseline_mean < meta.sparse_threshold;
+  p.flag = !p.nodata && !p.sparse && p.z_2026 <= meta.z_flag;
+  p.color = p.nodata ? NODATA_COLOR : p.sparse ? SPARSE_COLOR : BINS.find(b => p.pct_of_normal < b.max).color;
+  p.label = (p.name || `RM ${p.rm_end}–${p.rm_start}, ${p.bank} bank`) + (p.refuge ? ` (${p.refuge})` : '');
+  p.status = p.nodata ? 'Not enough clear satellite views' : p.sparse ? 'Sparse vegetation' : `${p.pct_of_normal}% of normal`;
 }
 const byId = Object.fromEntries(blocks.features.map(f => [f.properties.block_id, f]));
 
 const yearly = {};
 for (const line of yearlyText.trim().split('\n').slice(1)) {
-  const [id, year, ndvi] = line.split(',');
-  (yearly[id] ||= []).push({ year: +year, ndvi: +ndvi });
+  const [id, year, ndvi, lowN] = line.split(',');
+  if (ndvi !== '') (yearly[id] ||= []).push({ year: +year, ndvi: +ndvi, lowN: lowN === '1' });
 }
 
 // ---- Legend ----
@@ -44,8 +47,10 @@ document.getElementById('legend').innerHTML = BINS.map(b =>
   `<div class="legend-row"><span class="swatch" style="background:${b.color}"></span>${b.label}</div>`).join('');
 
 // ---- Map ----
+// All outer-ring vertices of a Polygon or MultiPolygon.
+const ringPts = g => g.type === 'Polygon' ? g.coordinates[0] : g.coordinates.flatMap(poly => poly[0]);
 const bounds = blocks.features.reduce((bb, f) => {
-  for (const [x, y] of f.geometry.coordinates[0]) {
+  for (const [x, y] of ringPts(f.geometry)) {
     bb[0] = Math.min(bb[0], x); bb[1] = Math.min(bb[1], y);
     bb[2] = Math.max(bb[2], x); bb[3] = Math.max(bb[3], y);
   }
@@ -101,7 +106,7 @@ map.on('mousemove', 'blocks-fill', e => {
   map.getCanvas().style.cursor = 'pointer';
   const p = e.features[0].properties;
   hover.setLngLat(e.lngLat)
-    .setHTML(`<strong>${p.label}</strong><br>${p.sparse === true || p.sparse === 'true' ? 'Sparse vegetation' : `${p.pct_of_normal}% of normal`}`)
+    .setHTML(`<strong>${p.label}</strong><br>${p.status}`)
     .addTo(map);
 });
 map.on('mouseleave', 'blocks-fill', () => { map.getCanvas().style.cursor = ''; hover.remove(); });
@@ -116,7 +121,7 @@ function select(id, fly = true) {
   selected = id;
   map.setFeatureState({ source: 'blocks', id }, { selected: true });
   if (fly) {
-    const c = f.geometry.coordinates[0];
+    const c = ringPts(f.geometry);
     const lon = c.reduce((s, p) => s + p[0], 0) / c.length;
     const lat = c.reduce((s, p) => s + p[1], 0) / c.length;
     map.flyTo({ center: [lon, lat], zoom: 13 });
@@ -124,11 +129,14 @@ function select(id, fly = true) {
   const p = f.properties;
   document.getElementById('detail').hidden = false;
   document.getElementById('detail-title').textContent = `${p.label} (${p.reach} reach)`;
-  document.getElementById('detail-summary').textContent = p.sparse
+  document.getElementById('detail-summary').textContent = p.nodata
+    ? 'Not enough clear (cloud-free) July–August satellite views to compare 2026 with this block\'s normal.'
+    : p.sparse
     ? `Sparse vegetation: average summer NDVI ${p.baseline_mean.toFixed(2)}, too low for a meaningful percentage.`
     : `Summer 2026 greenness was ${p.pct_of_normal}% of this block's 2017–2025 average` +
       (p.flag ? ', well outside its normal range.' : '.');
-  drawChart(yearly[id] || [], p);
+  if (p.baseline_mean != null) drawChart(yearly[id] || [], p);
+  else document.getElementById('chart').innerHTML = '';
   history.replaceState(null, '', `#${id}`);
   document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -148,7 +156,7 @@ function drawChart(rows, p) {
   const xt = years.filter(y => y % 2 === 0 || y === 2026).map(y =>
     `<text x="${sx(y)}" y="${H - 6}" text-anchor="middle">${y}</text>`).join('');
   const dots = rows.map(r =>
-    `<circle cx="${sx(r.year)}" cy="${sy(r.ndvi)}" r="${r.year === 2026 ? 5 : 3.5}" fill="${r.year === 2026 ? '#b00020' : '#333'}"><title>${r.year}: ${r.ndvi.toFixed(3)}</title></circle>`).join('');
+    `<circle cx="${sx(r.year)}" cy="${sy(r.ndvi)}" r="${r.year === 2026 ? 5 : 3.5}" fill="${r.lowN ? '#fff' : r.year === 2026 ? '#b00020' : '#333'}" stroke="${r.year === 2026 ? '#b00020' : '#333'}" stroke-width="1.5"><title>${r.year}: ${r.ndvi.toFixed(3)}${r.lowN ? ' (fewer than 3 clear views)' : ''}</title></circle>`).join('');
   const sd = p.baseline_sd;
   document.getElementById('chart').innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" font-size="10" fill="#57606a" role="img" aria-label="Yearly summer NDVI for this block">
@@ -161,7 +169,7 @@ function drawChart(rows, p) {
 }
 
 // ---- Hardest-hit list ----
-const worst = blocks.features.map(f => f.properties).filter(p => !p.sparse)
+const worst = blocks.features.map(f => f.properties).filter(p => !p.sparse && !p.nodata)
   .sort((a, b) => a.pct_of_normal - b.pct_of_normal).slice(0, 15);
 document.getElementById('worst').innerHTML = worst.map(p =>
   `<li data-id="${p.block_id}">${p.label}: ${p.pct_of_normal}%</li>`).join('');
