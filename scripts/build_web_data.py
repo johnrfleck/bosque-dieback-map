@@ -78,7 +78,7 @@ def main():
 
     yr = long[long.block_id.isin(set(out.block_id)) & long.ndvi.notna()][["block_id", "year", "ndvi", "low_n"]].copy()
     yr["ndvi"] = yr["ndvi"].round(3)
-    yr["low_n"] = yr["low_n"].astype(bool).astype(int)
+    yr["low_n"] = yr["low_n"].astype(str).str.lower().isin(["true", "1"]).astype(int)
     yr.sort_values(["block_id", "year"]).to_csv(OUT / "yearly.csv", index=False)
 
     (OUT / "meta.json").write_text(json.dumps({
