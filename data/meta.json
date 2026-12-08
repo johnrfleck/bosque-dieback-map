@@ -1,0 +1,8 @@
+{
+  "placeholder": true,
+  "window": "July-August",
+  "baseline_years": "2017-2025",
+  "sparse_threshold": 0.2,
+  "z_flag": -2.0,
+  "generated_by": "scripts/make_placeholder_data.py"
+}

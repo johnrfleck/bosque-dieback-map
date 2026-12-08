@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middle Rio Grande bosque: 2026 summer greenness</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside id="panel">
+    <header>
+      <h1>Middle Rio Grande bosque, summer 2026</h1>
+      <p class="lede">How green was each mile of the bosque in July–August 2026, compared with its own 2017–2025 average? Sentinel-2 satellite NDVI (a greenness index), summarized by one-mile block on each bank, levee to levee.</p>
+      <p id="placeholder-banner" hidden><strong>Placeholder data.</strong> The blocks and numbers shown are fake and only exist for testing the layout.</p>
+    </header>
+
+    <section>
+      <h2>2026 greenness, % of normal</h2>
+      <div id="legend"></div>
+      <p class="note"><span class="swatch outline"></span> Outlined: outside this block's normal range (more than 2 normal year-to-year swings below average).</p>
+      <p class="note"><span class="swatch sparse"></span> Sparse vegetation: too little canopy for a percentage to be meaningful.</p>
+      <div class="controls">
+        <label>Background
+          <select id="basemap">
+            <option value="imagery">Aerial imagery (USGS)</option>
+            <option value="topo">Topographic map (USGS)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Find a block</h2>
+      <form id="search">
+        <input id="search-input" type="text" placeholder="River mile and bank, e.g. 150 E" autocomplete="off">
+        <button type="submit">Go</button>
+      </form>
+      <p id="search-msg" class="note"></p>
+    </section>
+
+    <section id="detail" hidden>
+      <h2 id="detail-title"></h2>
+      <p id="detail-summary"></p>
+      <div id="chart"></div>
+      <p class="note">Dots: July–August average greenness each year. Shaded band: the 2017–2025 range (light) and typical range, ±1 standard deviation (dark). Red: 2026.</p>
+    </section>
+
+    <section>
+      <h2>Hardest-hit miles</h2>
+      <ol id="worst"></ol>
+    </section>
+
+    <section>
+      <h2>Data and methods</h2>
+      <p><a href="data/blocks.geojson" download>Blocks with 2026 summary (GeoJSON)</a> · <a href="data/yearly.csv" download>Yearly values (CSV)</a></p>
+      <p class="note">Pueblo lands are not included in this public version.</p>
+    </section>
+  </aside>
+  <main id="map" aria-label="Map of bosque blocks"></main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

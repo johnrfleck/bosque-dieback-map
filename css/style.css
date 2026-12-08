@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; }
+body { display: flex; }
+#panel { width: 380px; max-width: 45vw; height: 100%; overflow-y: auto; padding: 16px 18px; border-right: 1px solid #d0d7de; background: #fff; }
+#map { flex: 1; height: 100%; }
+h1 { font-size: 1.25rem; margin: 0 0 6px; }
+h2 { font-size: 0.95rem; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: 0.03em; color: #57606a; }
+.lede { margin: 0; color: #424a53; }
+.note { font-size: 0.82rem; color: #57606a; margin: 4px 0; }
+#placeholder-banner { background: #fff3cd; border: 1px solid #e0c36a; padding: 6px 8px; border-radius: 4px; font-size: 0.85rem; }
+#legend { display: flex; flex-direction: column; gap: 2px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.swatch { display: inline-block; width: 22px; height: 14px; border: 1px solid #8c959f; vertical-align: middle; }
+.swatch.outline { border: 2px solid #b00020; background: transparent; }
+.swatch.sparse { background: #bdbdbd; }
+.controls { margin-top: 8px; }
+select, input, button { font: inherit; }
+#search { display: flex; gap: 6px; }
+#search input { flex: 1; padding: 4px 6px; }
+#worst { padding-left: 22px; margin: 0; font-size: 0.88rem; }
+#worst li { cursor: pointer; }
+#worst li:hover { text-decoration: underline; }
+#chart svg { width: 100%; height: auto; }
+@media (max-width: 700px) {
+  body { flex-direction: column-reverse; }
+  #panel { width: 100%; max-width: none; height: 50%; border-right: 0; border-top: 1px solid #d0d7de; }
+  #map { height: 50%; flex: none; }
+}
